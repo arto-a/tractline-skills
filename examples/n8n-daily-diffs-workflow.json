@@ -1,0 +1,56 @@
+{
+  "name": "TractLine Daily Commercial Zoning & Permit Diffs",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "30 11 * * *" }]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily 11:30 UTC Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://tractlinedata.com/v1/diffs",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "limit", "value": "25" },
+            { "name": "state", "value": "PA" }
+          ]
+        },
+        "options": { "timeout": 15000 }
+      },
+      "id": "fetch-diffs",
+      "name": "Fetch TractLine Diffs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "diffs",
+        "options": {}
+      },
+      "id": "split-diffs",
+      "name": "Split Diff Items",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Daily 11:30 UTC Trigger": {
+      "main": [[{ "node": "Fetch TractLine Diffs", "type": "main", "index": 0 }]]
+    },
+    "Fetch TractLine Diffs": {
+      "main": [[{ "node": "Split Diff Items", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
